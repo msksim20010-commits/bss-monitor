@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>BSS Emulator Monitor → Discord</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090b18;--panel:#11152a;--panel2:#0c1022;--line:#29234f;--muted:#9da3c6;--text:#eef0ff;--purple:#8052ff;--purple2:#a78bfa;--green:#13a56b;--red:#cf3e58}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:28px;background:radial-gradient(ellipse at 70% 0%,#21154b 0,transparent 42%),radial-gradient(ellipse at 0% 100%,#16123a 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    .app-shell{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:stretch;position:relative;z-index:2}
+    .sidebar{background:rgba(15,18,40,.82);border:1px solid var(--line);border-radius:22px;padding:22px 14px;display:flex;flex-direction:column;min-height:calc(100vh - 56px);box-shadow:0 18px 60px #0005}
+    .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 28px;font-weight:800;font-size:16px}
+    .brand-mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#ffe47a,#ffad35);display:grid;place-items:center;font-size:22px;box-shadow:0 0 25px #ffbd4b55}
+    .nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:#777da7;padding:0 10px 10px}
+    .nav-item{width:100%;text-align:left;background:transparent;border:1px solid transparent;font:inherit;cursor:pointer;padding:12px 11px;border-radius:12px;color:#b8bddb;font-size:13px;margin:3px 0;display:flex;gap:10px;align-items:center}
+    .nav-item:hover{background:#ffffff0b}
+    .nav-item.active{background:linear-gradient(100deg,#7545ef35,#7545ef12);border:1px solid #6841cf66;color:#fff;box-shadow:inset 3px 0 #9b70ff}
+    .sidebar-spacer{flex:1}
+    .online-card{border:1px solid #39316e;background:linear-gradient(145deg,#21194a,#11152d);border-radius:16px;padding:14px;margin-top:22px;font-size:12px;color:#b7bcda}
+    .online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#21d47b;margin-right:7px;box-shadow:0 0 12px #21d47b}
+    .online-card strong{display:block;color:#31e58d;font-size:17px;margin-top:7px}
+    .main-card{background:linear-gradient(145deg,rgba(19,22,47,.96),rgba(12,15,32,.97));border:1px solid #3a2d70;border-radius:24px;padding:28px;box-shadow:0 22px 80px #0007,0 0 45px #6c43ed18;min-width:0}
+    .header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}
+    h2{margin:0;font-size:clamp(20px,2.4vw,27px);letter-spacing:-.5px;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+    .subtitle{font-size:12px;color:var(--muted);margin-top:7px}
+    .header-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+    .icon-btn{width:38px;height:38px;min-width:38px;padding:0;margin:0;display:grid;place-items:center;line-height:1;border:1px solid var(--line);border-radius:12px;background:#151936;color:#c9c6f7;font-size:17px;flex:0 0 38px;align-self:center}
+    label{display:block;font-size:12px;color:#b7bbd7;margin:0 0 7px}
+    input[type=text],input[type=password],select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #39345f;background:#090d1d;color:#f4f3ff;font-size:14px;margin:0 0 16px;outline:none;transition:.2s}
+    input:focus,select:focus{border-color:var(--purple2);box-shadow:0 0 0 3px #8052ff22}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .crop-box{background:linear-gradient(135deg,#171a38,#10142a);border:1px solid #34305d;border-radius:16px;padding:17px 18px;margin:1px 0 18px}
+    .crop-title{font-size:13px;font-weight:700;margin-bottom:16px;color:#e1ddff}
+    .crop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+    .slider-row{display:flex;flex-direction:column;min-width:0}
+    .slider-row span{font-size:12px;color:#b5b9dc;margin-bottom:9px}
+    .slider-row b{color:#a98bff}
+    input[type=range]{width:100%;accent-color:#9567ff;cursor:pointer}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    button{padding:12px 16px;border:1px solid transparent;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .18s,filter .18s,box-shadow .18s}
+    button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12)}
+    button:disabled{opacity:.38;cursor:not-allowed}
+    .btn-primary{background:linear-gradient(110deg,#7042ec,#965dff);color:white;box-shadow:0 7px 22px #7945f555}
+    .btn-green{background:linear-gradient(110deg,#087d59,#16a46e);color:white}
+    .btn-red{background:linear-gradient(110deg,#b92d4c,#df4860);color:white}
+    .btn-gray{background:#242947;border-color:#39345f;color:#e3e3fa}
+    .status{margin-top:17px;padding:13px 15px;background:#0a1020;border:1px solid #2c3153;border-radius:12px;font-size:13px;color:#b8c5ff;min-height:45px}
+    .preview-wrap{margin-top:17px;text-align:center;background:radial-gradient(ellipse at center,#171334 0,transparent 65%),#070914;border-radius:17px;padding:12px;border:1px dashed #7651d9;min-height:390px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;position:relative}
+    canvas#previewCanvas{max-width:100%;max-height:520px;border-radius:9px;display:block;margin:0 auto;background:transparent;position:relative;z-index:1}
+    .hint{font-size:12px;color:#898fb7;margin-top:12px;position:relative;z-index:1}
+    .section-kicker{font-size:11px;color:#8e83c8;text-transform:uppercase;letter-spacing:1.3px;margin:22px 0 10px}
+    .page-panel[hidden]{display:none!important}
+    .page-panel h3{font-size:21px;margin:6px 0 8px}
+    .page-desc{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 22px}
+    .setting-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#ffffff06;margin:12px 0}
+    .setting-card p{color:var(--muted);font-size:12px;margin:6px 0 0;line-height:1.5}
+    .setting-chip{font-size:11px;color:#c5b2ff;background:#7651d933;border:1px solid #7651d966;padding:6px 9px;border-radius:20px;white-space:nowrap}
+    .save-note{font-size:12px;color:#36d995}
+
+    /* Темы (чистые превью без стикеров) */
+    .theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:13px}
+    .theme-card{background:#ffffff07;border:1px solid var(--line);border-radius:15px;padding:10px;text-align:left;color:var(--text)}
+    .theme-card.selected{border-color:var(--purple2);box-shadow:0 0 0 2px #8052ff30,0 8px 24px #0003}
+    .theme-card strong,.theme-card small{display:block;margin:7px 3px 0}
+    .theme-card small{color:var(--muted);font-weight:400}
+    .theme-preview{display:block;height:74px;border-radius:10px;border:1px solid #ffffff22;position:relative;overflow:hidden}
+    .neon-preview{background:linear-gradient(135deg,#100d28,#7445ee,#17132e)}
+    .cosmos-preview{background:radial-gradient(circle at 70% 30%,#bb91ff,#30205f 20%,#090b20 70%)}
+    .cyber-preview{background:linear-gradient(130deg,#080d20,#ed2f9d,#13d9d0)}
+    .ocean-preview{background:linear-gradient(130deg,#061a31,#087da5,#4ed5e4)}
+    .sakura-preview{background:linear-gradient(130deg,#2c142a,#e78bb8,#ffd5e5)}
+    .nature-preview{background:linear-gradient(130deg,#071d19,#167c55,#a2c878)}
+    .amoled-preview{background:linear-gradient(130deg,#000,#171717,#000)}
+    .bee-preview{background:linear-gradient(135deg,#10251d,#477d39 55%,#f4d36a)}
+    .christmas-preview{background:radial-gradient(circle at 75% 22%,#fff8d8 0 2px,transparent 3px),radial-gradient(circle at 28% 68%,#fff8d8 0 1.5px,transparent 2.5px),linear-gradient(135deg,#102c37,#174f4d 55%,#8d263d)}
+
+    body[data-theme="bee"]{--bg:#101c14;--line:#3c6038;--purple:#e4b83f;--purple2:#ffe27a;--muted:#b6c8a9}
+    body[data-theme="christmas"]{--bg:#0d1b25;--line:#315b67;--purple:#d94b55;--purple2:#8ce0c0;--muted:#b2c9d2}
+    body[data-theme="bee"] .main-card,body[data-theme="bee"] .sidebar{background:linear-gradient(145deg,rgba(24,49,31,.97),rgba(12,28,20,.98))}
+    body[data-theme="christmas"] .main-card,body[data-theme="christmas"] .sidebar{background:linear-gradient(145deg,rgba(17,44,55,.97),rgba(10,25,38,.98))}
+    body[data-theme="bee"] .btn-primary{background:linear-gradient(110deg,#a8781e,#e7bd45);color:#171b10}
+    body[data-theme="christmas"] .btn-primary{background:linear-gradient(110deg,#a92f42,#e45d61)}
+    body[data-theme="cosmos"]{--bg:#08091c;--line:#39316c;--purple:#8b5cf6;--purple2:#c4a7ff}
+    body[data-theme="cyber"]{--bg:#080d19;--line:#4a2854;--purple:#e43caa;--purple2:#28e0d0}
+    body[data-theme="ocean"]{--bg:#061522;--line:#174c67;--purple:#168eb8;--purple2:#64d9ef}
+    body[data-theme="sakura"]{--bg:#1b101e;--line:#633b59;--purple:#d96da8;--purple2:#ffb5d7}
+    body[data-theme="nature"]{--bg:#091812;--line:#28533c;--purple:#27845b;--purple2:#9edb9c}
+    body[data-theme="amoled"]{--bg:#000;--line:#292929;--purple:#777;--purple2:#ddd}
+    body[data-theme="cyber"] .btn-primary{background:linear-gradient(110deg,#c52b8b,#17bcb7)}
+    body[data-theme="ocean"] .btn-primary{background:linear-gradient(110deg,#087aa8,#35b9d1)}
+    body[data-theme="sakura"] .btn-primary{background:linear-gradient(110deg,#ba4e88,#ed9bc5)}
+    body[data-theme="nature"] .btn-primary{background:linear-gradient(110deg,#176a49,#67a85d)}
+
+    body.light{--bg:#eef0fb;--panel:#fff;--panel2:#f6f7ff;--line:#d8d8ee;--muted:#646b8d;--text:#202342;background:radial-gradient(ellipse at 70% 0%,#ded4ff 0,transparent 42%),#eef0fb;color:#202342}
+    body.light .sidebar,body.light .main-card{background:#fff;color:#202342}
+    body.light input[type=text],body.light input[type=password],body.light select{background:#f7f7ff;color:#202342}
+    body.light .crop-box{background:#f6f5ff}
+    body.light .status{background:#f5f6ff;color:#40476e}
+
+    /* Заглушка превью */
+    .empty-mascot{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;color:#b8b2df}
+    .mascot-bee{width:118px;height:104px;position:relative;display:grid;place-items:center;font-size:72px;filter:grayscale(.25) drop-shadow(0 8px 14px #0008);animation:mascotFloat 3.8s ease-in-out infinite}
+    .mascot-title{font-size:21px;font-weight:800;color:#d9d4ff}
+    .mascot-subtitle{font-size:14px;color:#9290b8}
+    @keyframes mascotFloat{50%{transform:translateY(-9px) rotate(2deg)}}
+    .preview-wrap.has-frame .empty-mascot{display:none}
+
+    /* Снегопад и нижнее свечение */
+    .snowfall-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+    .falling-flake{position:fixed;left:0;top:0;color:#f5fbff;text-shadow:0 0 7px #dff8ff;font-size:12px;line-height:1;pointer-events:none;will-change:transform,opacity}
+    .snow-control{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:15px;background:#ffffff08;display:grid;grid-template-columns:minmax(180px,230px) minmax(160px,1fr) minmax(150px,210px);align-items:center;gap:22px}
+    .snow-control[hidden]{display:none!important}
+    .snow-control-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .snow-control-head strong{color:var(--text)}
+    .snow-control-head p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+    .snow-slider-wrap{min-width:0}
+    .snow-control input[type=range]{width:100%;accent-color:var(--purple2);display:block}
+    .snow-level-labels{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px;margin-top:8px}
+    .snow-control .page-desc{font-size:12px;line-height:1.5;margin:0}
+    .glow-control{margin-top:12px}
+    .bottom-glow{position:fixed;z-index:1;left:0;right:0;bottom:0;height:180px;pointer-events:none;opacity:var(--bottom-glow,.35);background:radial-gradient(ellipse at 50% 110%,rgba(119,167,255,.8),rgba(115,86,220,.25) 35%,transparent 72%);filter:blur(18px);transition:opacity .2s ease}
+
+    .main-card button:not(:disabled),.sidebar .nav-item,.header-actions .icon-btn{
+      outline:1px solid color-mix(in srgb,var(--line) 78%,var(--text) 22%);
+      outline-offset:2px;
+      box-shadow:0 0 0 1px color-mix(in srgb,var(--line) 24%,transparent);
+      transition:outline-color .18s ease,box-shadow .18s ease,transform .18s ease;
+    }
+    .main-card button:not(:disabled):hover,.sidebar .nav-item:hover,.header-actions .icon-btn:hover{
+      outline-color:var(--purple2);
+      box-shadow:0 0 0 3px color-mix(in srgb,var(--purple2) 16%,transparent);
+    }
+
+    @media(max-width:850px){
+      body{padding:12px}.app-shell{grid-template-columns:1fr}.sidebar{min-height:0;padding:12px;display:block}.brand{padding-bottom:12px}
+      .nav-label,.online-card{display:none}.nav-item{display:inline-flex;width:auto;margin:3px}.main-card{padding:18px}
+      .crop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.snow-control{grid-template-columns:1fr;gap:12px}
+    }
+    @media(max-width:560px){
+      .grid-2{grid-template-columns:1fr;gap:0}.row button{flex:1 1 100%}.crop-grid{grid-template-columns:1fr}.preview-wrap{min-height:260px}
+    }
+  </style>
+</head>
+<body>
+<div class="snowfall-layer" id="snowfallLayer" aria-hidden="true"></div>
+<div class="bottom-glow" aria-hidden="true"></div>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">🐝</span><span>BSS Monitor</span></div>
+    <div class="nav-label">Рабочее пространство</div>
+    <button class="nav-item active" data-page="monitor">⌂　Монитор</button>
+    <button class="nav-item" data-page="settings">⚙　Настройки</button>
+    <button class="nav-item" data-page="themes">◐　Темы</button>
+    <button class="nav-item" data-page="about">ⓘ　О проекте</button>
+    <div class="sidebar-spacer"></div>
+    <div class="online-card"><span class="online-dot"></span> Статус<strong id="sidebarStatus">Готов к работе</strong></div>
+  </aside>
+
+  <main class="main-card">
+    <div class="header">
+      <div>
+        <h2>🐝 BSS Монитор для эмулятора <span style="font-size:12px;background:#29214d;color:#c8b7ff;border:1px solid #55418e;padding:6px 10px;border-radius:20px">◈ Discord</span></h2>
+        <div class="subtitle">Захват игрового окна и автоматическая отправка скриншотов</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" title="Переключить светлую/тёмную тему">☼</button>
+        <button class="icon-btn" id="quickSettingsBtn" title="Настройки">⚙</button>
+      </div>
+    </div>
+
+    <!-- Вкладка 1: Монитор -->
+    <section class="page-panel" id="page-monitor">
+      <div class="section-kicker">Подключение Discord</div>
+      <label for="webhook">URL вебхука Discord (сохраняется автоматически):</label>
+      <input type="password" id="webhook" placeholder="https://discord.com...">
+
+      <div class="grid-2">
+        <div>
+          <label for="interval">Интервал авто-скриншотов:</label>
+          <select id="interval">
+            <option value="30">⚡ Каждые 30 секунд</option>
+            <option value="60" selected>Каждую 1 минуту</option>
+            <option value="180">Каждые 3 минуты</option>
+            <option value="300">Каждые 5 минут</option>
+            <option value="600">Каждые 10 минут</option>
+          </select>
+        </div>
+        <div>
+          <label for="botName">Имя отправителя в Discord (необязательно):</label>
+          <input type="text" id="botName" placeholder="Оставьте пустым для имени вебхука">
+        </div>
+      </div>
+
+      <div class="section-kicker">Настройка области захвата</div>
+      <div class="crop-box">
+        <div class="crop-title">✂️ Обрезка рамок эмулятора <span style="font-weight:400;color:#969bc1">(убирает панели MuMu Player)</span></div>
+        <div class="crop-grid">
+          <div class="slider-row"><span>Сверху: <b id="valTop">38</b> px</span><input type="range" id="cropTop" min="0" max="150" value="38"></div>
+          <div class="slider-row"><span>Снизу: <b id="valBottom">0</b> px</span><input type="range" id="cropBottom" min="0" max="150" value="0"></div>
+          <div class="slider-row"><span>Слева: <b id="valLeft">0</b> px</span><input type="range" id="cropLeft" min="0" max="150" value="0"></div>
+          <div class="slider-row"><span>Справа: <b id="valRight">44</b> px</span><input type="range" id="cropRight" min="0" max="150" value="44"></div>
+        </div>
+      </div>
+
+      <div class="section-kicker">Управление монитором</div>
+      <div class="row">
+        <button class="btn-primary" id="btnCapture">▣　1. Выбрать окно эмулятора</button>
+        <button class="btn-green" id="btnStart" disabled>▶　2. Запустить авто-скрины</button>
+        <button class="btn-red" id="btnStop" disabled>■　Остановить</button>
+        <button class="btn-gray" id="btnSnap" disabled>▧　Скрин сейчас</button>
+        <button class="btn-gray" id="btnPip" disabled>▣　Мини-окно (PiP)</button>
+      </div>
+      <div class="status" id="status">Статус: нажмите «1. Выбрать окно эмулятора» и выберите окно Android Device / MuMu Player.</div>
+
+      <div class="section-kicker">Предпросмотр трансляции</div>
+      <div class="preview-wrap" id="previewWrap">
+        <canvas id="previewCanvas" width="800" height="420"></canvas>
+        <div class="empty-mascot" aria-hidden="true">
+          <div class="mascot-bee">🐝</div>
+          <div class="mascot-title">Скриншоты появятся здесь</div>
+          <div class="mascot-subtitle">Выберите окно эмулятора и запустите монитор</div>
+        </div>
+        <div class="hint">Здесь отображается точная обрезанная картинка, которая будет отправляться в Discord.</div>
+      </div>
+    </section>
+
+    <!-- Вкладка 2: Настройки -->
+    <section class="page-panel" id="page-settings" hidden>
+      <div class="section-kicker">Настройки отправки в Discord</div>
+      <h3>Как будет выглядеть сообщение вебхука?</h3>
+      <p class="page-desc">Выбери формат публикации. Скриншот прикрепляется к каждому сообщению.</p>
+      <label for="webhookMode">Формат сообщения</label>
+      <select id="webhookMode">
+        <option value="photo">Только фото — без текста и embed</option>
+        <option value="caption">Фото + подпись</option>
+        <option value="time">Фото + время отправки</option>
+        <option value="full" selected>Фото + информация о сессии</option>
+      </select>
+      <div id="captionSettings">
+        <label for="webhookCaption">Текст подписи / заголовок</label>
+        <input id="webhookCaption" type="text" placeholder="Например: Текущий фарм в Bee Swarm Simulator">
+      </div>
+      <label for="webhookAvatar">Ссылка на аватар вебхука (необязательно)</label>
+      <input id="webhookAvatar" type="text" placeholder="https://.../avatar.png">
+      <div class="setting-card">
+        <div><strong>Имя отправителя</strong><p>Использовать имя из поля «Имя отправителя» на странице монитора.</p></div>
+        <span class="setting-chip">Webhook</span>
+      </div>
+      <div class="setting-card">
+        <div><strong>Время и статистика</strong><p>В режиме «Фото + информация» добавляются время, длительность сессии и номер снимка.</p></div>
+        <span class="setting-chip">Авто</span>
+      </div>
+      <div class="row">
+        <button class="btn-primary" id="saveWebhookSettings">Сохранить настройки</button>
+        <span class="save-note" id="settingsSaved"></span>
+      </div>
+      <div class="section-kicker">Локальные параметры</div>
+      <p class="page-desc">Тема, формат вебхука и текст подписи сохраняются в этом браузере автоматически.</p>
+    </section>
+
+    <!-- Вкладка 3: Темы -->
+    <section class="page-panel" id="page-themes" hidden>
+      <div class="section-kicker">Персонализация</div>
+      <h3>Выбери своё настроение</h3>
+      <p class="page-desc">Тема применяется сразу и запоминается после перезапуска.</p>
+      <div class="theme-grid">
+        <button class="theme-card" data-theme-choice="neon"><span class="theme-preview neon-preview"></span><strong>Neon Purple</strong><small>Фиолетовый неон</small></button>
+        <button class="theme-card" data-theme-choice="cosmos"><span class="theme-preview cosmos-preview"></span><strong>Cosmos</strong><small>Космос и галактики</small></button>
+        <button class="theme-card" data-theme-choice="cyber"><span class="theme-preview cyber-preview"></span><strong>Cyberpunk</strong><small>Ночной киберпанк</small></button>
+        <button class="theme-card" data-theme-choice="ocean"><span class="theme-preview ocean-preview"></span><strong>Ocean</strong><small>Глубокий океан</small></button>
+        <button class="theme-card" data-theme-choice="sakura"><span class="theme-preview sakura-preview"></span><strong>Sakura</strong><small>Розовая эстетика</small></button>
+        <button class="theme-card" data-theme-choice="nature"><span class="theme-preview nature-preview"></span><strong>Nature</strong><small>Спокойная зелень</small></button>
+        <button class="theme-card" data-theme-choice="amoled"><span class="theme-preview amoled-preview"></span><strong>AMOLED</strong><small>Чистый чёрный</small></button>
+        <button class="theme-card" data-theme-choice="bee"><span class="theme-preview bee-preview"></span><strong>Bee Meadow</strong><small>Пчелиный луг и тёплая зелень</small></button>
+        <button class="theme-card" data-theme-choice="christmas"><span class="theme-preview christmas-preview"></span><strong>Christmas Bees</strong><small>Зимняя палитра и снегопад</small></button>
+      </div>
+
+      <div class="snow-control" id="snowControlBox" hidden>
+        <div class="snow-control-head">
+          <div>
+            <strong>❄ Интенсивность снегопада</strong>
+            <p>Настрой плотность падающих снежинок в зимней теме.</p>
+          </div>
+          <strong id="snowLevelVal">5/10</strong>
+        </div>
+        <div class="snow-slider-wrap">
+          <input type="range" id="snowIntensity" min="0" max="10" value="5">
+          <div class="snow-level-labels"><span>Без снега</span><span>Метель</span></div>
+        </div>
+        <p class="page-desc">Снежинки плавно падают на фоне, не перекрывая кнопки и текст.</p>
+      </div>
+
+      <div class="snow-control glow-control">
+        <div class="snow-control-head">
+          <div>
+            <strong>✨ Нижнее свечение</strong>
+            <p>Измени яркость мягкого свечения в нижней части экрана.</p>
+          </div>
+          <strong id="glowVal">35%</strong>
+        </div>
+        <div class="snow-slider-wrap">
+          <input type="range" id="bottomGlowRange" min="0" max="100" value="35">
+          <div class="snow-level-labels"><span>Выключено</span><span>Ярко</span></div>
+        </div>
+        <p class="page-desc">Свечение плавно меняется и сохраняется автоматически.</p>
+      </div>
+    </section>
+
+    <!-- Вкладка 4: О проекте -->
+    <section class="page-panel" id="page-about" hidden>
+      <div class="section-kicker">О приложении</div>
+      <h3>🐝 BSS Emulator Monitor</h3>
+      <p class="page-desc">Локальный монитор окна эмулятора с предпросмотром обрезанного кадра и отправкой снимков в Discord через Webhook.</p>
+      <div class="setting-card">
+        <div><strong>Захват экрана</strong><p>Используется системное окно выбора экрана браузера. Выбери окно MuMu Player / Android Device.</p></div>
+        <span class="setting-chip">WebRTC</span>
+      </div>
+      <div class="setting-card">
+        <div><strong>Конфиденциальность</strong><p>Ссылка вебхука и настройки хранятся в localStorage этого браузера. Не делись HTML-файлом, если в нём сохранён секретный URL.</p></div>
+        <span class="setting-chip">Локально</span>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn-primary" id="backToMonitor">Вернуться к монитору</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<video id="rawVideo" autoplay muted playsinline style="display:none;"></video>
+
+<script>
+  // Навигация по вкладкам
+  const navItems = document.querySelectorAll('.nav-item[data-page]');
+  const pages = document.querySelectorAll('.page-panel');
+  function switchPage(pageId) {
+    navItems.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageId));
+    pages.forEach(p => p.hidden = (p.id !== 'page-' + pageId));
+  }
+  navItems.forEach(btn => btn.addEventListener('click', () => switchPage(btn.dataset.page)));
+  document.getElementById('quickSettingsBtn').addEventListener('click', () => switchPage('settings'));
+  document.getElementById('backToMonitor').addEventListener('click', () => switchPage('monitor'));
+
+  // Темы, светлый режим и нижнее свечение
+  const themeCards = document.querySelectorAll('.theme-card[data-theme-choice]');
+  const snowControlBox = document.getElementById('snowControlBox');
+  const snowIntensity = document.getElementById('snowIntensity');
+  const snowLevelVal = document.getElementById('snowLevelVal');
+  const snowfallLayer = document.getElementById('snowfallLayer');
+  let snowTimer = null;
+
+  function applyTheme(theme) {
+    if (theme === 'neon') {
+      document.body.removeAttribute('data-theme');
+    } else {
+      document.body.setAttribute('data-theme', theme);
+    }
+    localStorage.setItem('bss_theme', theme);
+    themeCards.forEach(c => c.classList.toggle('selected', c.dataset.themeChoice === theme));
+    snowControlBox.hidden = (theme !== 'christmas');
+    updateSnowfall();
+  }
+
+  themeCards.forEach(card => {
+    card.addEventListener('click', () => applyTheme(card.dataset.themeChoice));
+  });
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    localStorage.setItem('bss_light', document.body.classList.contains('light') ? '1' : '0');
+  });
+
+  if (localStorage.getItem('bss_light') === '1') document.body.classList.add('light');
+
+  // Снегопад для темы Christmas Bees (без налипания и стикеров)
+  function spawnFlake() {
+    if (document.body.getAttribute('data-theme') !== 'christmas') return;
+    const level = parseInt(snowIntensity.value, 10);
+    if (level <= 0) return;
+
+    const flake = document.createElement('span');
+    flake.className = 'falling-flake';
+    const symbols = ['❄', '❅', '✦', '•'];
+    flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    const startX = Math.random() * window.innerWidth;
+    const drift = (Math.random() - 0.5) * 120;
+    const duration = 5000 + Math.random() * 5000;
+    flake.style.fontSize = (9 + Math.random() * 8) + 'px';
+    flake.style.opacity = (0.4 + Math.random() * 0.55).toFixed(2);
+    snowfallLayer.appendChild(flake);
+
+    const anim = flake.animate([
+      { transform: `translate(${startX}px, -20px)` },
+      { transform: `translate(${startX + drift}px, ${window.innerHeight + 30}px)` }
+    ], { duration, easing: 'linear' });
+
+    anim.onfinish = () => flake.remove();
+  }
+
+  function updateSnowfall() {
+    if (snowTimer) clearInterval(snowTimer);
+    snowfallLayer.innerHTML = '';
+    const level = parseInt(snowIntensity.value, 10);
+    snowLevelVal.textContent = `${level}/10`;
+    localStorage.setItem('bss_snow_level', level);
+    if (document.body.getAttribute('data-theme') === 'christmas' && level > 0) {
+      const intervalMs = Math.max(90, 900 - level * 80);
+      snowTimer = setInterval(spawnFlake, intervalMs);
+    }
+  }
+
+  const savedSnow = localStorage.getItem('bss_snow_level');
+  if (savedSnow !== null) snowIntensity.value = savedSnow;
+  snowIntensity.addEventListener('input', updateSnowfall);
+
+  const glowRange = document.getElementById('bottomGlowRange');
+  const glowVal = document.getElementById('glowVal');
+  function updateGlow() {
+    const val = parseInt(glowRange.value, 10);
+    glowVal.textContent = val + '%';
+    document.documentElement.style.setProperty('--bottom-glow', (val / 100).toFixed(2));
+    localStorage.setItem('bss_bottom_glow', val);
+  }
+  const savedGlow = localStorage.getItem('bss_bottom_glow');
+  if (savedGlow !== null) glowRange.value = savedGlow;
+  glowRange.addEventListener('input', updateGlow);
+  updateGlow();
+
+  applyTheme(localStorage.getItem('bss_theme') || 'neon');
+
+  // Логика монитора, обрезки и отправки в Discord
+  const webhookInput = document.getElementById('webhook');
+  const botNameInput = document.getElementById('botName');
+  const intervalSelect = document.getElementById('interval');
+  const webhookMode = document.getElementById('webhookMode');
+  const webhookCaption = document.getElementById('webhookCaption');
+  const webhookAvatar = document.getElementById('webhookAvatar');
+  const btnCapture = document.getElementById('btnCapture');
+  const btnStart = document.getElementById('btnStart');
+  const btnStop = document.getElementById('btnStop');
+  const btnSnap = document.getElementById('btnSnap');
+  const btnPip = document.getElementById('btnPip');
+  const statusEl = document.getElementById('status');
+  const sidebarStatus = document.getElementById('sidebarStatus');
+  const previewWrap = document.getElementById('previewWrap');
+  const rawVideo = document.getElementById('rawVideo');
+  const canvas = document.getElementById('previewCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const crops = {
+    top: document.getElementById('cropTop'),
+    bottom: document.getElementById('cropBottom'),
+    left: document.getElementById('cropLeft'),
+    right: document.getElementById('cropRight')
+  };
+  const vals = {
+    top: document.getElementById('valTop'),
+    bottom: document.getElementById('valBottom'),
+    left: document.getElementById('valLeft'),
+    right: document.getElementById('valRight')
+  };
+
+  let stream = null;
+  let timer = null;
+  let renderLoop = null;
+  let sessionStart = null;
+  let sentCount = 0;
+
+  webhookInput.value = localStorage.getItem('bss_webhook') || '';
+  botNameInput.value = localStorage.getItem('bss_botname') || '';
+  webhookMode.value = localStorage.getItem('bss_wh_mode') || 'full';
+  webhookCaption.value = localStorage.getItem('bss_wh_caption') || '';
+  webhookAvatar.value = localStorage.getItem('bss_wh_avatar') || '';
+
+  ['top', 'bottom', 'left', 'right'].forEach(side => {
+    const saved = localStorage.getItem('bss_crop_' + side);
+    if (saved !== null) {
+      crops[side].value = saved;
+      vals[side].textContent = saved;
+    }
+    crops[side].addEventListener('input', () => {
+      vals[side].textContent = crops[side].value;
+      localStorage.setItem('bss_crop_' + side, crops[side].value);
+    });
+  });
+
+  webhookInput.addEventListener('input', () => localStorage.setItem('bss_webhook', webhookInput.value.trim()));
+  botNameInput.addEventListener('input', () => localStorage.setItem('bss_botname', botNameInput.value.trim()));
+
+  document.getElementById('saveWebhookSettings').addEventListener('click', () => {
+    localStorage.setItem('bss_wh_mode', webhookMode.value);
+    localStorage.setItem('bss_wh_caption', webhookCaption.value.trim());
+    localStorage.setItem('bss_wh_avatar', webhookAvatar.value.trim());
+    const note = document.getElementById('settingsSaved');
+    note.textContent = '✓ Настройки сохранены';
+    setTimeout(() => note.textContent = '', 2500);
+  });
+
+  function setStatus(text, shortState) {
+    statusEl.textContent = 'Статус: ' + text;
+    if (shortState) sidebarStatus.textContent = shortState;
+  }
+
+  function formatUptime(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return `${h}ч ${m}м ${s}с`;
+  }
+
+  function drawCroppedFrame() {
+    if (rawVideo.videoWidth > 0 && rawVideo.videoHeight > 0) {
+      const t = parseInt(crops.top.value, 10) || 0;
+      const b = parseInt(crops.bottom.value, 10) || 0;
+      const l = parseInt(crops.left.value, 10) || 0;
+      const r = parseInt(crops.right.value, 10) || 0;
+
+      const sw = Math.max(100, rawVideo.videoWidth - l - r);
+      const sh = Math.max(100, rawVideo.videoHeight - t - b);
+
+      if (canvas.width !== sw || canvas.height !== sh) {
+        canvas.width = sw;
+        canvas.height = sh;
+      }
+      ctx.drawImage(rawVideo, l, t, sw, sh, 0, 0, sw, sh);
+      previewWrap.classList.add('has-frame');
+    }
+  }
+
+  btnCapture.addEventListener('click', async () => {
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 15 },
+        audio: false
+      });
+      rawVideo.srcObject = stream;
+      btnStart.disabled = false;
+      btnSnap.disabled = false;
+      btnPip.disabled = false;
+      setStatus('окно эмулятора захвачено! Настройте обрезку и запустите авто-скрины.', 'Окно подключено');
+
+      if (renderLoop) clearInterval(renderLoop);
+      renderLoop = setInterval(drawCroppedFrame, 250);
+
+      stream.getVideoTracks()[0].addEventListener('ended', () => {
+        stopAuto();
+        if (renderLoop) clearInterval(renderLoop);
+        previewWrap.classList.remove('has-frame');
+        btnStart.disabled = true;
+        btnSnap.disabled = true;
+        btnPip.disabled = true;
+        setStatus('захват окна остановлен.', 'Остановлен');
+      });
+    } catch (err) {
+      setStatus('ошибка захвата (' + err.message + ')');
+    }
+  });
+
+  async function sendScreenshot() {
+    const url = webhookInput.value.trim();
+    if (!url.startsWith('https://discord.com')) {
+      setStatus('ошибка — вставьте правильную ссылку вебхука Discord!');
+      return;
+    }
+    drawCroppedFrame();
+    if (!canvas.width) return;
+
+    canvas.toBlob(async (blob) => {
+      sentCount++;
+      const now = new Date().toLocaleTimeString('ru-RU');
+      const uptime = sessionStart ? formatUptime(Date.now() - sessionStart) : 'разовый снимок';
+      const mode = webhookMode.value;
+      const customCaption = webhookCaption.value.trim() || '🐝 Монитор фарма (Эмулятор)';
+      const payload = {};
+
+      if (botNameInput.value.trim()) payload.username = botNameInput.value.trim();
+      if (webhookAvatar.value.trim()) payload.avatar_url = webhookAvatar.value.trim();
+
+      if (mode === 'caption') {
+        payload.content = customCaption;
+      } else if (mode === 'time') {
+        payload.content = `📸 Скриншот фарма (${now})`;
+      } else if (mode === 'full') {
+        payload.embeds = [{
+          title: customCaption,
+          color: 3447003,
+          fields: [
+            { name: '⏱ Время снимка', value: now, inline: true },
+            { name: '⏳ В работе', value: uptime, inline: true },
+            { name: '📸 Снимок №', value: String(sentCount), inline: true }
+          ],
+          image: { url: 'attachment://emulator-farm.png' },
+          footer: { text: 'BSS Emulator Monitor' }
+        }];
+      }
+
+      const form = new FormData();
+      if (Object.keys(payload).length > 0) {
+        form.append('payload_json', JSON.stringify(payload));
+      }
+      form.append('file', blob, 'emulator-farm.png');
+
+      try {
+        const res = await fetch(url, { method: 'POST', body: form });
+        if (res.ok) {
+          setStatus(`скриншот #${sentCount} успешно отправлен в Discord в ${now}`);
+        } else {
+          setStatus(`ошибка Discord (код ${res.status}). Проверьте ссылку вебхука.`);
+        }
+      } catch (e) {
+        setStatus('ошибка сети при отправке в Discord.');
+      }
+    }, 'image/jpeg', 0.9);
+  }
+
+  btnStart.addEventListener('click', () => {
+    const sec = parseInt(intervalSelect.value, 10);
+    sessionStart = Date.now();
+    sentCount = 0;
+    sendScreenshot();
+    timer = setInterval(sendScreenshot, sec * 1000);
+    btnStart.disabled = true;
+    btnStop.disabled = false;
+    setStatus(`автоотправка запущена (раз в ${sec} сек). Не сворачивайте окно эмулятора!`, 'Идёт отправка');
+  });
+
+  function stopAuto() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    btnStart.disabled = !stream;
+    btnStop.disabled = true;
+    sidebarStatus.textContent = stream ? 'Окно подключено' : 'Готов к работе';
+  }
+
+  btnStop.addEventListener('click', () => {
+    stopAuto();
+    setStatus('автоотправка остановлена.');
+  });
+
+  btnSnap.addEventListener('click', sendScreenshot);
+
+  btnPip.addEventListener('click', async () => {
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else {
+        const pipStream = canvas.captureStream(15);
+        const pipVideo = document.createElement('video');
+        pipVideo.muted = true;
+        pipVideo.srcObject = pipStream;
+        await pipVideo.play();
+        await pipVideo.requestPictureInPicture();
+      }
+    } catch (e) {
+      setStatus('мини-окно не поддерживается этим браузером.');
+    }
+  });
+</script>
+</body>
+</html>
